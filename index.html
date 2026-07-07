@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orbit — Task & Payment Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+  --bg: #f6f8f7; /* soft sage background */
+  --surface: #ffffff; /* cards */
+  --surface2: #e4ece9; /* panels / subtle sections */
+  --border: #d6e4e0;
+
+  --text: #2f3e3a; /* main text */
+  --text-inverse: #f4f7f6; /* text on dark */
+  --muted: #7c9a92;
+
+  --accent: #7c9a92; /* sage green */
+  --accent-light: #eaf3f0;
+
+  --accent2: #f59e0b; /* warm contrast (buttons / highlights) */
+  --accent2-light: #fff6e5;
+
+  --danger: #d16b6b;
+  --danger-light: #faeeee;
+
+  --warning: #e6a23c;
+  --warning-light: #fff7e8;
+
+  --info: #5a8da6;
+  --info-light: #edf5f8;
+
+  --done-color: #5f8f7b;
+  --done-bg: #eaf4ef;
+
+  --radius: 12px;
+  --radius-sm: 8px;
+
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "DM Sans", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ── Layout ── */
+.app {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ── Sidebar ── */
+.sidebar {
+  width: 220px;
+  background: var(--text);
+  color: #f7f5f0;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  flex-shrink: 0;
+}
+.sidebar-logo {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.logo-title {
+  font-family: "DM Serif Display", serif;
+  font-size: 22px;
+  letter-spacing: -0.5px;
+  color: #f7f5f0;
+}
+.logo-sub {
+  font-size: 11px;
+  color: rgba(247, 245, 240, 0.45);
+  letter-spacing: 0.5px;
+  margin-top: 2px;
+}
+.sidebar-nav {
+  padding: 16px 12px;
+  flex: 1;
+}
+.nav-section {
+  font-size: 10px;
+  color: rgba(247, 245, 240, 0.35);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 0 8px;
+  margin: 16px 0 6px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: rgba(247, 245, 240, 0.65);
+  font-size: 13px;
+  font-weight: 400;
+  transition: all 0.15s;
+  margin-bottom: 2px;
+}
+.nav-item:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #f7f5f0;
+}
+.nav-item.active {
+  background: rgba(255, 255, 255, 0.12);
+  color: #f7f5f0;
+  font-weight: 500;
+}
+.nav-icon {
+  width: 16px;
+  height: 16px;
+  opacity: 0.8;
+}
+
+.sidebar-bottom {
+  padding: 16px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.add-btn {
+  width: 100%;
+  padding: 10px;
+  background: #4a7a5a;
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 0.15s;
+}
+.add-btn:hover {
+  background: #3d6b4c;
+}
+
+/* ── Daily Verse ── */
+.verse-widget {
+  margin: 0 12px 12px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 8px;
+  padding: 12px;
+}
+.verse-label {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.45);
+  margin-bottom: 7px;
+}
+.verse-text {
+  font-family: 'DM Serif Display', serif;
+  font-style: italic;
+  font-size: 12px;
+  color: rgba(255,255,255,0.88);
+  line-height: 1.55;
+  margin-bottom: 7px;
+}
+.verse-ref {
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.45);
+  text-align: right;
+}
+
+/* ── Main ── */
+.main {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.page-title {
+  font-family: "DM Serif Display", serif;
+  font-size: 22px;
+  letter-spacing: -0.3px;
+}
+.topbar-actions {
+  display: flex;
+  gap: 8px;
+}
+.filter-btn {
+  padding: 7px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: transparent;
+  cursor: pointer;
+  font-family: "DM Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  transition: all 0.15s;
+}
+.filter-btn:hover,
+.filter-btn.active {
+  background: var(--text);
+  color: white;
+  border-color: var(--text);
+}
+
+.content {
+  padding: 24px 28px;
+  flex: 1;
+}
+
+/* ── Stats Row ── */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 28px;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+.stat-label {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.stat-value {
+  font-size: 26px;
+  font-weight: 300;
+  margin-top: 6px;
+  color: var(--text);
+}
+.stat-sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.stat-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+
+/* ── Grid Layout ── */
+.grid-two {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 20px;
+}
+.grid-three {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 14px;
+}
+
+/* ── Task Columns ── */
+.col-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.col-title {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+}
+.col-count {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--surface2);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.task-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 10px;
+  transition: box-shadow 0.15s, transform 0.1s;
+  cursor: pointer;
+}
+.task-card:hover {
+  box-shadow: var(--shadow);
+  transform: translateY(-1px);
+}
+.task-card.done {
+  opacity: 0.6;
+}
+
+.task-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.task-name {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  flex: 1;
+}
+.task-card.done .task-name {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.task-badges {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 20px;
+  letter-spacing: 0.3px;
+}
+.badge-task {
+  background: var(--accent-light);
+  color: var(--accent);
+}
+.badge-payment {
+  background: var(--warning-light);
+  color: var(--warning);
+}
+.badge-daily {
+  background: #ede8f5;
+  color: #6b4faa;
+}
+.badge-weekly {
+  background: #e8f0fa;
+  color: var(--info);
+}
+.badge-monthly {
+  background: var(--surface2);
+  color: var(--muted);
+}
+.badge-urgent {
+  background: var(--danger-light);
+  color: var(--danger);
+}
+
+.task-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+.task-due {
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.task-due.overdue {
+  color: var(--danger);
+}
+.task-amount {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent2);
+}
+
+.task-actions {
+  display: flex;
+  gap: 4px;
+}
+.action-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  transition: all 0.1s;
+  color: var(--muted);
+}
+.action-btn:hover {
+  background: var(--surface2);
+  color: var(--text);
+}
+.action-btn.complete:hover {
+  background: var(--done-bg);
+  color: var(--done-color);
+  border-color: var(--done-color);
+}
+.action-btn.delete:hover {
+  background: var(--danger-light);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+/* ── Calendar ── */
+.calendar-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.cal-title {
+  font-family: "DM Serif Display", serif;
+  font-size: 17px;
+}
+.cal-nav {
+  display: flex;
+  gap: 4px;
+}
+.cal-nav-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: transparent;
+  cursor: pointer;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: all 0.15s;
+}
+.cal-nav-btn:hover {
+  background: var(--text);
+  color: white;
+  border-color: var(--text);
+}
+
+/* ── Full Calendar Grid ── */
+.full-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.full-cal-day-header {
+  background: var(--surface2);
+  text-align: center;
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 600;
+  padding: 8px 4px;
+  letter-spacing: 0.5px;
+}
+.full-cal-day {
+  background: var(--surface);
+  min-height: 110px;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 5px;
+  cursor: default;
+  transition: background 0.1s;
+  position: relative;
+}
+.full-cal-day:hover {
+  background: #fafaf8;
+}
+.full-cal-day.other-month {
+  background: var(--bg);
+}
+.full-cal-day.other-month .full-cal-day-num {
+  color: var(--border);
+}
+.full-cal-day.today {
+  background: var(--accent-light);
+}
+.full-cal-day.today .full-cal-day-num {
+  background: var(--accent);
+  color: white;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.full-cal-day-num {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 4px;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.full-cal-day-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  overflow: hidden;
+}
+.cal-pill {
+  font-size: 10px;
+  font-weight: 500;
+  padding: 2px 5px;
+  border-radius: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: opacity 0.1s;
+  line-height: 1.4;
+}
+.cal-pill:hover {
+  opacity: 0.8;
+}
+.cal-pill-task {
+  background: var(--accent-light);
+  color: var(--accent);
+}
+.cal-pill-payment {
+  background: var(--warning-light);
+  color: var(--warning);
+}
+.cal-pill-done {
+  background: var(--done-bg);
+  color: var(--done-color);
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+.cal-pill-urgent {
+  background: var(--danger-light);
+  color: var(--danger);
+}
+.cal-more {
+  font-size: 10px;
+  color: var(--muted);
+  padding: 1px 5px;
+  cursor: pointer;
+}
+.cal-more:hover {
+  color: var(--accent);
+}
+
+/* ── Mini Calendar (dashboard) ── */
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.cal-day-header {
+  text-align: center;
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 600;
+  padding: 0 0 8px;
+  letter-spacing: 0.5px;
+}
+.cal-day {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 4px 2px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.1s;
+  position: relative;
+  min-height: 36px;
+}
+.cal-day:hover {
+  background: var(--surface2);
+}
+.cal-day.other-month .cal-day-num {
+  color: var(--border);
+}
+.cal-day.today {
+  background: var(--accent);
+}
+.cal-day.today .cal-day-num {
+  color: white;
+  font-weight: 600;
+}
+.cal-day.selected {
+  background: var(--accent-light);
+}
+.cal-day-num {
+  font-size: 12px;
+  color: var(--text);
+  margin-top: 2px;
+}
+.cal-dots {
+  display: flex;
+  gap: 2px;
+  margin-top: 2px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.cal-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+}
+.cal-dot-task {
+  background: var(--accent);
+}
+.cal-dot-payment {
+  background: var(--warning);
+}
+
+.cal-upcoming {
+  margin-top: 18px;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+.cal-upcoming-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.upcoming-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.upcoming-item:last-child {
+  border-bottom: none;
+}
+.upcoming-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.upcoming-name {
+  flex: 1;
+  font-weight: 500;
+}
+.upcoming-date {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* ── Modal ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(26, 23, 20, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: all;
+}
+.modal {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 28px;
+  width: 100%;
+  max-width: 440px;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(10px);
+  transition: transform 0.2s;
+}
+.modal-overlay.open .modal {
+  transform: translateY(0);
+}
+.modal-title {
+  font-family: "DM Serif Display", serif;
+  font-size: 20px;
+  margin-bottom: 20px;
+}
+.form-group {
+  margin-bottom: 16px;
+}
+.form-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+  display: block;
+}
+.form-input,
+.form-select,
+.form-textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--surface);
+  transition: border-color 0.15s;
+}
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.form-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.form-check input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+.btn-primary {
+  padding: 9px 20px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: white;
+  border: none;
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn-primary:hover {
+  background: #3d6b4c;
+}
+.btn-secondary {
+  padding: 9px 20px;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-secondary:hover {
+  background: var(--surface2);
+}
+
+/* ── View panels ── */
+.view {
+  display: none;
+}
+.view.active {
+  display: block;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.section-title {
+  font-family: "DM Serif Display", serif;
+  font-size: 17px;
+}
+
+/* ── Payments ── */
+.payment-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.payment-table th {
+  text-align: left;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  padding: 0 12px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.payment-table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  vertical-align: middle;
+}
+.payment-table tr:last-child td {
+  border-bottom: none;
+}
+.payment-table tr:hover td {
+  background: var(--surface2);
+}
+.payment-status {
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 12px;
+  font-weight: 600;
+  display: inline-block;
+}
+.status-upcoming {
+  background: var(--info-light);
+  color: var(--info);
+}
+.status-due {
+  background: var(--warning-light);
+  color: var(--warning);
+}
+.status-overdue {
+  background: var(--danger-light);
+  color: var(--danger);
+}
+.status-paid {
+  background: var(--done-bg);
+  color: var(--done-color);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--muted);
+}
+.empty-icon {
+  font-size: 32px;
+  margin-bottom: 12px;
+}
+.empty-text {
+  font-size: 14px;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+
+.recurrence-toggle {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.rec-chip {
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  background: transparent;
+  color: var(--muted);
+  transition: all 0.1s;
+  font-family: "DM Sans", sans-serif;
+}
+.rec-chip.selected {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+.type-toggle {
+  display: flex;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.type-btn {
+  flex: 1;
+  padding: 8px;
+  text-align: center;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  transition: all 0.15s;
+  font-family: "DM Sans", sans-serif;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+}
+.type-btn.selected {
+  background: var(--text);
+  color: white;
+}
+
+.overdue-banner {
+  background: var(--danger-light);
+  border: 1px solid #e8bbbb;
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--danger);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-title">Orbit</div>
+      <div class="logo-sub">Task &amp; Payment Tracker</div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section">Views</div>
+      <div class="nav-item active" onclick="switchView('dashboard', this)">
+        <svg class="nav-icon" fill="none" viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1" fill="currentColor" opacity=".7"/><rect x="9" y="2" width="5" height="5" rx="1" fill="currentColor" opacity=".7"/><rect x="2" y="9" width="5" height="5" rx="1" fill="currentColor" opacity=".7"/><rect x="9" y="9" width="5" height="5" rx="1" fill="currentColor" opacity=".7"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" onclick="switchView('tasks', this)">
+        <svg class="nav-icon" fill="none" viewBox="0 0 16 16"><path d="M3 4h10M3 8h7M3 12h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        All Tasks
+      </div>
+      <div class="nav-item" onclick="switchView('payments', this)">
+        <svg class="nav-icon" fill="none" viewBox="0 0 16 16"><rect x="2" y="4" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M2 7h12" stroke="currentColor" stroke-width="1.2"/></svg>
+        Payments
+      </div>
+      <div class="nav-item" onclick="switchView('calendar', this)">
+        <svg class="nav-icon" fill="none" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M5 2v2M11 2v2M2 7h12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        Calendar
+      </div>
+      <div class="nav-section">By Frequency</div>
+      <div class="nav-item" onclick="switchView('daily', this)">
+        <svg class="nav-icon" fill="none" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5" stroke="currentColor" stroke-width="1.2"/><path d="M8 5v3l2 2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        Daily
+      </div>
+      <div class="nav-item" onclick="switchView('weekly', this)">
+        <svg class="nav-icon" fill="none" viewBox="0 0 16 16"><path d="M2 8h12M6 4l-4 4 4 4M10 4l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Weekly
+      </div>
+      <div class="nav-item" onclick="switchView('monthly', this)">
+        <svg class="nav-icon" fill="none" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M5 8h6M8 5v6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        Monthly
+      </div>
+    </div>
+    <div class="verse-widget">
+      <div class="verse-label">✦ Verse of the Day</div>
+      <div class="verse-text" id="verse-text"></div>
+      <div class="verse-ref" id="verse-ref"></div>
+    </div>
+    <div class="sidebar-bottom">
+      <button class="add-btn" onclick="openModal()">
+        <svg width="14" height="14" fill="none" viewBox="0 0 14 14"><path d="M7 2v10M2 7h10" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+        Add Task / Payment
+      </button>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title" id="page-title">Dashboard</div>
+      <div class="topbar-actions" id="filter-btns">
+        <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+        <button class="filter-btn" onclick="setFilter('task', this)">Tasks</button>
+        <button class="filter-btn" onclick="setFilter('payment', this)">Payments</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD VIEW -->
+      <div class="view active" id="view-dashboard">
+        <div class="stats" id="stats-row"></div>
+        <div class="grid-two">
+          <div>
+            <div id="overdue-banner"></div>
+            <div class="grid-three">
+              <div>
+                <div class="col-header">
+                  <div class="col-title">Upcoming</div>
+                  <div class="col-count" id="count-upcoming">0</div>
+                </div>
+                <div id="col-upcoming"></div>
+              </div>
+              <div>
+                <div class="col-header">
+                  <div class="col-title">In Progress</div>
+                  <div class="col-count" id="count-inprogress">0</div>
+                </div>
+                <div id="col-inprogress"></div>
+              </div>
+              <div>
+                <div class="col-header">
+                  <div class="col-title">Done</div>
+                  <div class="col-count" id="count-done">0</div>
+                </div>
+                <div id="col-done"></div>
+              </div>
+            </div>
+          </div>
+          <div id="mini-calendar-panel"></div>
+        </div>
+      </div>
+
+      <!-- ALL TASKS VIEW -->
+      <div class="view" id="view-tasks">
+        <div class="grid-three">
+          <div>
+            <div class="col-header">
+              <div class="col-title">Upcoming</div>
+              <div class="col-count" id="t-count-upcoming">0</div>
+            </div>
+            <div id="t-col-upcoming"></div>
+          </div>
+          <div>
+            <div class="col-header">
+              <div class="col-title">In Progress</div>
+              <div class="col-count" id="t-count-inprogress">0</div>
+            </div>
+            <div id="t-col-inprogress"></div>
+          </div>
+          <div>
+            <div class="col-header">
+              <div class="col-title">Done</div>
+              <div class="col-count" id="t-count-done">0</div>
+            </div>
+            <div id="t-col-done"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAYMENTS VIEW -->
+      <div class="view" id="view-payments">
+        <div class="section-header">
+          <div class="section-title">Payments</div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;">
+          <table class="payment-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Amount</th>
+                <th>Due Date</th>
+                <th>Frequency</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="payments-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CALENDAR VIEW -->
+      <div class="view" id="view-calendar">
+        <div id="full-calendar-panel"></div>
+      </div>
+
+      <!-- DAILY VIEW -->
+      <div class="view" id="view-daily">
+        <div class="grid-three">
+          <div>
+            <div class="col-header"><div class="col-title">Upcoming</div><div class="col-count" id="d-count-upcoming">0</div></div>
+            <div id="d-col-upcoming"></div>
+          </div>
+          <div>
+            <div class="col-header"><div class="col-title">In Progress</div><div class="col-count" id="d-count-inprogress">0</div></div>
+            <div id="d-col-inprogress"></div>
+          </div>
+          <div>
+            <div class="col-header"><div class="col-title">Done</div><div class="col-count" id="d-count-done">0</div></div>
+            <div id="d-col-done"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WEEKLY VIEW -->
+      <div class="view" id="view-weekly">
+        <div class="grid-three">
+          <div>
+            <div class="col-header"><div class="col-title">Upcoming</div><div class="col-count" id="w-count-upcoming">0</div></div>
+            <div id="w-col-upcoming"></div>
+          </div>
+          <div>
+            <div class="col-header"><div class="col-title">In Progress</div><div class="col-count" id="w-count-inprogress">0</div></div>
+            <div id="w-col-inprogress"></div>
+          </div>
+          <div>
+            <div class="col-header"><div class="col-title">Done</div><div class="col-count" id="w-count-done">0</div></div>
+            <div id="w-col-done"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MONTHLY VIEW -->
+      <div class="view" id="view-monthly">
+        <div class="grid-three">
+          <div>
+            <div class="col-header"><div class="col-title">Upcoming</div><div class="col-count" id="m-count-upcoming">0</div></div>
+            <div id="m-col-upcoming"></div>
+          </div>
+          <div>
+            <div class="col-header"><div class="col-title">In Progress</div><div class="col-count" id="m-count-inprogress">0</div></div>
+            <div id="m-col-inprogress"></div>
+          </div>
+          <div>
+            <div class="col-header"><div class="col-title">Done</div><div class="col-count" id="m-count-done">0</div></div>
+            <div id="m-col-done"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Add New Item</div>
+
+    <div class="form-group">
+      <div class="type-toggle">
+        <button class="type-btn selected" id="type-task" onclick="selectType('task')">Task</button>
+        <button class="type-btn" id="type-payment" onclick="selectType('payment')">Payment</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Name</label>
+      <input class="form-input" id="f-name" placeholder="e.g. Gym session / Netflix bill" />
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Due Date</label>
+        <input class="form-input" type="date" id="f-date" />
+      </div>
+      <div class="form-group" id="amount-group">
+        <label class="form-label">Amount (R)</label>
+        <input class="form-input" type="number" id="f-amount" placeholder="0.00" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Frequency</label>
+      <div class="recurrence-toggle">
+        <button class="rec-chip selected" onclick="selectRec('once', this)">Once</button>
+        <button class="rec-chip" onclick="selectRec('daily', this)">Daily</button>
+        <button class="rec-chip" onclick="selectRec('weekly', this)">Weekly</button>
+        <button class="rec-chip" onclick="selectRec('monthly', this)">Monthly</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Notes</label>
+      <textarea class="form-textarea" id="f-notes" rows="2" placeholder="Optional notes..."></textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-check">
+        <input type="checkbox" id="f-urgent" />
+        Mark as urgent
+      </label>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveItem()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── State ──
+const STORAGE_KEY = 'orbit_tasks_v2';
+let tasks = [];
+let activeFilter = 'all';
+let currentView = 'dashboard';
+let calMonth = new Date().getMonth();
+let calYear = new Date().getFullYear();
+let selectedCalDate = null;
+let editingId = null;
+let formType = 'task';
+let formRec = 'once';
+
+function load() {
+  try { tasks = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { tasks = []; }
+  if (!tasks.length) seedData();
+}
+
+function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks)); }
+
+function seedData() {
+  const today = new Date();
+  const fmt = d => d.toISOString().split('T')[0];
+  const add = (n) => { const d = new Date(today); d.setDate(d.getDate() + n); return fmt(d); };
+  const sub = (n) => { const d = new Date(today); d.setDate(d.getDate() - n); return fmt(d); };
+
+  tasks = [
+    { id: 1, name: 'Morning workout', type: 'task', status: 'upcoming', recurrence: 'daily', dueDate: fmt(today), urgent: false, notes: '' },
+    { id: 2, name: 'Review project brief', type: 'task', status: 'inprogress', recurrence: 'once', dueDate: add(2), urgent: true, notes: 'Client presentation Friday' },
+    { id: 3, name: 'Buy groceries', type: 'task', status: 'done', recurrence: 'weekly', dueDate: sub(1), urgent: false, notes: '' },
+    { id: 4, name: 'Netflix subscription', type: 'payment', status: 'upcoming', recurrence: 'monthly', dueDate: add(5), amount: 199, urgent: false, notes: '' },
+    { id: 5, name: 'Gym membership', type: 'payment', status: 'upcoming', recurrence: 'monthly', dueDate: add(3), amount: 450, urgent: false, notes: '' },
+    { id: 6, name: 'Rent', type: 'payment', status: 'inprogress', recurrence: 'monthly', dueDate: add(8), amount: 9500, urgent: true, notes: 'EFT to landlord' },
+    { id: 7, name: 'Send weekly report', type: 'task', status: 'upcoming', recurrence: 'weekly', dueDate: add(1), urgent: false, notes: '' },
+    { id: 8, name: 'Water bill', type: 'payment', status: 'done', recurrence: 'monthly', dueDate: sub(3), amount: 320, urgent: false, notes: '' },
+    { id: 9, name: 'Dentist appointment', type: 'task', status: 'upcoming', recurrence: 'once', dueDate: add(14), urgent: false, notes: '' },
+    { id: 10, name: 'Electricity bill', type: 'payment', status: 'upcoming', recurrence: 'monthly', dueDate: sub(2), amount: 780, urgent: true, notes: 'Overdue!' },
+  ];
+  save();
+}
+
+// ── Helpers ──
+let nextId = () => Date.now();
+
+function formatDate(str) {
+  if (!str) return '';
+  const d = new Date(str + 'T00:00:00');
+  return d.toLocaleDateString('en-ZA', { day: 'numeric', month: 'short' });
+}
+
+function isOverdue(task) {
+  if (!task.dueDate || task.status === 'done') return false;
+  return new Date(task.dueDate + 'T00:00:00') < new Date(new Date().toDateString());
+}
+
+function getStatusClass(task) {
+  if (task.status === 'done') return 'status-paid';
+  if (isOverdue(task)) return 'status-overdue';
+  const d = new Date(task.dueDate + 'T00:00:00');
+  const today = new Date(new Date().toDateString());
+  const diff = (d - today) / 86400000;
+  if (diff <= 3) return 'status-due';
+  return 'status-upcoming';
+}
+
+function getStatusLabel(task) {
+  if (task.status === 'done') return 'Paid / Done';
+  if (isOverdue(task)) return 'Overdue';
+  const d = new Date(task.dueDate + 'T00:00:00');
+  const today = new Date(new Date().toDateString());
+  const diff = (d - today) / 86400000;
+  if (diff <= 3) return 'Due Soon';
+  return 'Upcoming';
+}
+
+// ── Filter ──
+function setFilter(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAll();
+}
+
+function filteredTasks() {
+  if (activeFilter === 'all') return tasks;
+  return tasks.filter(t => t.type === activeFilter);
+}
+
+// ── View Switching ──
+function switchView(v, el) {
+  currentView = v;
+  document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
+  document.getElementById('view-' + v).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  const titles = { dashboard: 'Dashboard', tasks: 'All Tasks', payments: 'Payments', calendar: 'Calendar', daily: 'Daily Tasks', weekly: 'Weekly Tasks', monthly: 'Monthly Tasks' };
+  document.getElementById('page-title').textContent = titles[v];
+  renderAll();
+}
+
+// ── Render Task Card ──
+function taskCard(t) {
+  const over = isOverdue(t);
+  const dueClass = over ? ' overdue' : '';
+  const cardClass = t.status === 'done' ? ' done' : '';
+  const nextStatus = t.status === 'upcoming' ? 'inprogress' : t.status === 'inprogress' ? 'done' : 'upcoming';
+  const nextLabel = t.status === 'upcoming' ? '▶' : t.status === 'inprogress' ? '✓' : '↩';
+  const tipLabel = t.status === 'upcoming' ? 'Start' : t.status === 'inprogress' ? 'Complete' : 'Reopen';
+
+  return `<div class="task-card${cardClass}" title="${t.notes || ''}">
+    <div class="task-top">
+      <div class="task-name">${t.name}</div>
+    </div>
+    <div class="task-badges">
+      <span class="badge badge-${t.type}">${t.type === 'payment' ? 'Payment' : 'Task'}</span>
+      ${t.recurrence !== 'once' ? `<span class="badge badge-${t.recurrence}">${t.recurrence}</span>` : ''}
+      ${t.urgent ? '<span class="badge badge-urgent">Urgent</span>' : ''}
+    </div>
+    <div class="task-footer">
+      <div class="task-due${dueClass}">
+        ${over ? '⚠ ' : ''}${t.dueDate ? formatDate(t.dueDate) : 'No date'}
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        ${t.type === 'payment' && t.amount ? `<span class="task-amount">R${Number(t.amount).toLocaleString()}</span>` : ''}
+        <div class="task-actions">
+          <button class="action-btn complete" title="${tipLabel}" onclick="moveStatus(${t.id},'${nextStatus}')">${nextLabel}</button>
+          <button class="action-btn" title="Edit" onclick="openEditModal(${t.id})">✎</button>
+          <button class="action-btn delete" title="Delete" onclick="deleteTask(${t.id})">✕</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── Render Columns ──
+function renderColumns(prefix, subset) {
+  const upcoming = subset.filter(t => t.status === 'upcoming');
+  const inprogress = subset.filter(t => t.status === 'inprogress');
+  const done = subset.filter(t => t.status === 'done');
+
+  const fill = (id, arr) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = arr.length ? arr.map(taskCard).join('') : `<div class="empty-state"><div class="empty-icon">○</div><div class="empty-text">Nothing here</div></div>`;
+  };
+
+  fill(prefix + 'col-upcoming', upcoming);
+  fill(prefix + 'col-inprogress', inprogress);
+  fill(prefix + 'col-done', done);
+
+  const setCount = (id, n) => { const el = document.getElementById(id); if (el) el.textContent = n; };
+  setCount(prefix + 'count-upcoming', upcoming.length);
+  setCount(prefix + 'count-inprogress', inprogress.length);
+  setCount(prefix + 'count-done', done.length);
+}
+
+// ── Stats ──
+function renderStats() {
+  const ft = filteredTasks();
+  const total = ft.length;
+  const done = ft.filter(t => t.status === 'done').length;
+  const overdue = ft.filter(isOverdue).length;
+  const payments = ft.filter(t => t.type === 'payment' && t.status !== 'done');
+  const totalOwed = payments.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+
+  document.getElementById('stats-row').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">Total Items</div>
+      <div class="stat-value">${total}</div>
+      <div class="stat-sub"><span class="stat-dot" style="background:var(--accent)"></span>${done} completed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Overdue</div>
+      <div class="stat-value" style="color:${overdue ? 'var(--danger)' : 'var(--text)'}">${overdue}</div>
+      <div class="stat-sub">Need attention</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Payments Due</div>
+      <div class="stat-value">${payments.length}</div>
+      <div class="stat-sub">Pending</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Amount Owed</div>
+      <div class="stat-value" style="font-size:20px;">R${totalOwed.toLocaleString()}</div>
+      <div class="stat-sub">Outstanding</div>
+    </div>
+  `;
+}
+
+// ── Overdue Banner ──
+function renderOverdueBanner() {
+  const el = document.getElementById('overdue-banner');
+  if (!el) return;
+  const overdue = filteredTasks().filter(isOverdue);
+  el.innerHTML = overdue.length ? `<div class="overdue-banner">⚠ ${overdue.length} item${overdue.length > 1 ? 's are' : ' is'} overdue: ${overdue.map(t => t.name).join(', ')}</div>` : '';
+}
+
+// ── Payments Table ──
+function renderPayments() {
+  const payments = filteredTasks().filter(t => t.type === 'payment');
+  const tbody = document.getElementById('payments-tbody');
+  if (!tbody) return;
+  if (!payments.length) {
+    tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">💳</div><div class="empty-text">No payments yet</div></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = payments.map(t => {
+    const sc = getStatusClass(t);
+    const sl = getStatusLabel(t);
+    return `<tr>
+      <td><strong>${t.name}</strong>${t.notes ? `<br><span style="color:var(--muted);font-size:11px;">${t.notes}</span>` : ''}</td>
+      <td style="font-weight:600;color:var(--accent2)">R${t.amount ? Number(t.amount).toLocaleString() : '—'}</td>
+      <td>${t.dueDate ? formatDate(t.dueDate) : '—'}</td>
+      <td><span class="badge badge-${t.recurrence}">${t.recurrence}</span></td>
+      <td><span class="payment-status ${sc}">${sl}</span></td>
+      <td>
+        <div style="display:flex;gap:4px;">
+          ${t.status !== 'done' ? `<button class="action-btn complete" title="Mark paid" onclick="moveStatus(${t.id},'done')">✓</button>` : `<button class="action-btn" title="Reopen" onclick="moveStatus(${t.id},'upcoming')">↩</button>`}
+          <button class="action-btn" title="Edit" onclick="openEditModal(${t.id})">✎</button>
+          <button class="action-btn delete" title="Delete" onclick="deleteTask(${t.id})">✕</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Calendar ──
+function buildCalendar(containerId, mini = false) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+
+  if (!mini) {
+    buildFullCalendar(el);
+    return;
+  }
+
+  // ── Mini calendar (dashboard sidebar) ──
+  const days = ['S','M','T','W','T','F','S'];
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const first = new Date(calYear, calMonth, 1);
+  const lastDay = new Date(calYear, calMonth + 1, 0).getDate();
+  const startDow = first.getDay();
+  const today = new Date();
+
+  const dateMap = {};
+  tasks.forEach(t => {
+    if (t.dueDate) {
+      if (!dateMap[t.dueDate]) dateMap[t.dueDate] = [];
+      dateMap[t.dueDate].push(t);
+    }
+  });
+
+  let html = `<div class="calendar-panel">
+    <div class="cal-header">
+      <div class="cal-title">${months[calMonth]} ${calYear}</div>
+      <div class="cal-nav">
+        <button class="cal-nav-btn" onclick="calNav(-1)">‹</button>
+        <button class="cal-nav-btn" onclick="calNav(1)">›</button>
+      </div>
+    </div>
+    <div class="cal-grid">`;
+
+  days.forEach(d => html += `<div class="cal-day-header">${d}</div>`);
+
+  for (let i = 0; i < startDow; i++) {
+    const prevDate = new Date(calYear, calMonth, -(startDow - i - 1));
+    html += `<div class="cal-day other-month"><div class="cal-day-num">${prevDate.getDate()}</div></div>`;
+  }
+
+  for (let d = 1; d <= lastDay; d++) {
+    const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = today.getFullYear() === calYear && today.getMonth() === calMonth && today.getDate() === d;
+    const isSelected = selectedCalDate === dateStr;
+    const dayTasks = dateMap[dateStr] || [];
+    const hasTasks = dayTasks.some(t => t.type === 'task');
+    const hasPayments = dayTasks.some(t => t.type === 'payment');
+
+    html += `<div class="cal-day${isToday ? ' today' : ''}${isSelected && !isToday ? ' selected' : ''}" onclick="selectDate('${dateStr}')">
+      <div class="cal-day-num">${d}</div>
+      <div class="cal-dots">
+        ${hasTasks ? '<div class="cal-dot cal-dot-task"></div>' : ''}
+        ${hasPayments ? '<div class="cal-dot cal-dot-payment"></div>' : ''}
+      </div>
+    </div>`;
+  }
+
+  html += `</div>`;
+
+  // Upcoming list
+  const upcomingItems = [];
+  const now = new Date(new Date().toDateString());
+  const thirtyDays = new Date(now); thirtyDays.setDate(thirtyDays.getDate() + 30);
+  tasks.filter(t => t.dueDate && t.status !== 'done').forEach(t => {
+    const d = new Date(t.dueDate + 'T00:00:00');
+    if (d >= now && d <= thirtyDays) upcomingItems.push(t);
+  });
+  upcomingItems.sort((a,b) => a.dueDate.localeCompare(b.dueDate));
+
+  html += `<div class="cal-upcoming"><div class="cal-upcoming-title">Next 30 days</div>`;
+  upcomingItems.slice(0, 6).forEach(t => {
+    const color = t.type === 'payment' ? 'var(--warning)' : 'var(--accent)';
+    html += `<div class="upcoming-item">
+      <div class="upcoming-dot" style="background:${color}"></div>
+      <div class="upcoming-name">${t.name}</div>
+      <div class="upcoming-date">${formatDate(t.dueDate)}</div>
+    </div>`;
+  });
+  if (!upcomingItems.length) html += `<div style="color:var(--muted);font-size:12px;padding:8px 0;">Nothing coming up!</div>`;
+  html += `</div></div>`;
+  el.innerHTML = html;
+}
+
+function buildFullCalendar(el) {
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const first = new Date(calYear, calMonth, 1);
+  const lastDay = new Date(calYear, calMonth + 1, 0).getDate();
+  const startDow = first.getDay();
+  const today = new Date();
+
+  const dateMap = {};
+  tasks.forEach(t => {
+    if (t.dueDate) {
+      if (!dateMap[t.dueDate]) dateMap[t.dueDate] = [];
+      dateMap[t.dueDate].push(t);
+    }
+  });
+
+  let html = `<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);">
+      <div style="font-family:'DM Serif Display',serif;font-size:20px;">${months[calMonth]} ${calYear}</div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <div style="display:flex;gap:12px;margin-right:12px;font-size:11px;color:var(--muted);">
+          <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:var(--accent-light);display:inline-block;"></span>Task</span>
+          <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:var(--warning-light);display:inline-block;"></span>Payment</span>
+          <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:var(--danger-light);display:inline-block;"></span>Urgent</span>
+        </div>
+        <button class="cal-nav-btn" onclick="calNav(-1)">‹</button>
+        <button class="cal-nav-btn" onclick="calNav(1)">›</button>
+      </div>
+    </div>
+    <div class="full-cal-grid">`;
+
+  days.forEach(d => html += `<div class="full-cal-day-header">${d}</div>`);
+
+  // Leading blank days from prev month
+  for (let i = 0; i < startDow; i++) {
+    const prevDate = new Date(calYear, calMonth, -(startDow - i - 1));
+    html += `<div class="full-cal-day other-month"><div class="full-cal-day-num" style="color:var(--border);">${prevDate.getDate()}</div></div>`;
+  }
+
+  for (let d = 1; d <= lastDay; d++) {
+    const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = today.getFullYear() === calYear && today.getMonth() === calMonth && today.getDate() === d;
+    const dayItems = dateMap[dateStr] || [];
+    const maxShow = 3;
+    const overflow = dayItems.length - maxShow;
+
+    html += `<div class="full-cal-day${isToday ? ' today' : ''}">
+      <div class="full-cal-day-num">${d}</div>
+      <div class="full-cal-day-items">`;
+
+    dayItems.slice(0, maxShow).forEach(t => {
+      let cls = t.status === 'done' ? 'cal-pill-done' : t.urgent ? 'cal-pill-urgent' : t.type === 'payment' ? 'cal-pill-payment' : 'cal-pill-task';
+      const nextStatus = t.status === 'upcoming' ? 'inprogress' : t.status === 'inprogress' ? 'done' : 'upcoming';
+      const amountStr = t.type === 'payment' && t.amount ? ` R${Number(t.amount).toLocaleString()}` : '';
+      html += `<div class="cal-pill ${cls}" title="${t.name}${amountStr ? ' · ' + amountStr : ''}${t.notes ? ' · ' + t.notes : ''}" onclick="moveStatus(${t.id},'${nextStatus}')">
+        ${t.status === 'done' ? '✓ ' : ''}${t.name}${amountStr}
+      </div>`;
+    });
+
+    if (overflow > 0) {
+      html += `<div class="cal-more" onclick="showDayModal('${dateStr}')">+${overflow} more</div>`;
+    }
+
+    html += `</div></div>`;
+  }
+
+  // Trailing blank days
+  const totalCells = startDow + lastDay;
+  const trailingDays = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+  for (let i = 1; i <= trailingDays; i++) {
+    html += `<div class="full-cal-day other-month"><div class="full-cal-day-num" style="color:var(--border);">${i}</div></div>`;
+  }
+
+  html += `</div></div>`;
+  el.innerHTML = html;
+}
+
+function showDayModal(dateStr) {
+  const dayItems = tasks.filter(t => t.dueDate === dateStr);
+  if (!dayItems.length) return;
+  const overlay = document.getElementById('modal-overlay');
+  overlay.dataset.dayMode = '1';
+  const modal = overlay.querySelector('.modal');
+  modal.innerHTML = `
+    <div class="modal-title">${formatDate(dateStr)}</div>
+    <div style="display:flex;flex-direction:column;gap:8px;max-height:400px;overflow-y:auto;">
+      ${dayItems.map(t => taskCard(t)).join('')}
+    </div>
+    <div class="modal-actions"><button class="btn-secondary" onclick="closeDayModal()">Close</button></div>
+  `;
+  overlay.classList.add('open');
+}
+
+function closeDayModal() {
+  const overlay = document.getElementById('modal-overlay');
+  overlay.classList.remove('open');
+  delete overlay.dataset.dayMode;
+  // Restore the original modal structure
+  overlay.querySelector('.modal').innerHTML = `
+    <div class="modal-title" id="modal-title">Add New Item</div>
+    <div class="form-group">
+      <div class="type-toggle">
+        <button class="type-btn selected" id="type-task" onclick="selectType('task')">Task</button>
+        <button class="type-btn" id="type-payment" onclick="selectType('payment')">Payment</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Name</label>
+      <input class="form-input" id="f-name" placeholder="e.g. Gym session / Netflix bill" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Due Date</label>
+        <input class="form-input" type="date" id="f-date" />
+      </div>
+      <div class="form-group" id="amount-group">
+        <label class="form-label">Amount (R)</label>
+        <input class="form-input" type="number" id="f-amount" placeholder="0.00" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Frequency</label>
+      <div class="recurrence-toggle">
+        <button class="rec-chip selected" onclick="selectRec('once', this)">Once</button>
+        <button class="rec-chip" onclick="selectRec('daily', this)">Daily</button>
+        <button class="rec-chip" onclick="selectRec('weekly', this)">Weekly</button>
+        <button class="rec-chip" onclick="selectRec('monthly', this)">Monthly</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes</label>
+      <textarea class="form-textarea" id="f-notes" rows="2" placeholder="Optional notes..."></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-check">
+        <input type="checkbox" id="f-urgent" />
+        Mark as urgent
+      </label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveItem()">Save</button>
+    </div>
+  `;
+}
+
+function calNav(dir) {
+  calMonth += dir;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  renderAll();
+}
+
+function selectDate(dateStr) {
+  selectedCalDate = dateStr;
+  renderAll();
+}
+
+// ── Actions ──
+function moveStatus(id, newStatus) {
+  const t = tasks.find(x => x.id === id);
+  if (t) { t.status = newStatus; save(); renderAll(); }
+}
+
+function deleteTask(id) {
+  tasks = tasks.filter(x => x.id !== id);
+  save(); renderAll();
+}
+
+// ── Modal ──
+function openModal(id = null) {
+  editingId = id;
+  const overlay = document.getElementById('modal-overlay');
+  overlay.classList.add('open');
+
+  if (id) {
+    const t = tasks.find(x => x.id === id);
+    document.getElementById('modal-title').textContent = 'Edit Item';
+    document.getElementById('f-name').value = t.name;
+    document.getElementById('f-date').value = t.dueDate || '';
+    document.getElementById('f-amount').value = t.amount || '';
+    document.getElementById('f-notes').value = t.notes || '';
+    document.getElementById('f-urgent').checked = t.urgent;
+    selectType(t.type);
+    selectRec(t.recurrence || 'once');
+  } else {
+    document.getElementById('modal-title').textContent = 'Add New Item';
+    document.getElementById('f-name').value = '';
+    document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+    document.getElementById('f-amount').value = '';
+    document.getElementById('f-notes').value = '';
+    document.getElementById('f-urgent').checked = false;
+    selectType('task');
+    selectRec('once');
+  }
+}
+
+function openEditModal(id) { openModal(id); }
+
+function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+
+function closeModalOutside(e) { if (e.target.id === 'modal-overlay') closeModal(); }
+
+function selectType(type) {
+  formType = type;
+  document.getElementById('type-task').classList.toggle('selected', type === 'task');
+  document.getElementById('type-payment').classList.toggle('selected', type === 'payment');
+  document.getElementById('amount-group').style.display = type === 'payment' ? '' : 'none';
+}
+
+function selectRec(rec, btn) {
+  formRec = rec;
+  document.querySelectorAll('.rec-chip').forEach(c => c.classList.remove('selected'));
+  if (btn) { btn.classList.add('selected'); }
+  else {
+    document.querySelectorAll('.rec-chip').forEach(c => {
+      if (c.textContent.toLowerCase() === rec) c.classList.add('selected');
+    });
+  }
+}
+
+function saveItem() {
+  const name = document.getElementById('f-name').value.trim();
+  if (!name) { document.getElementById('f-name').style.borderColor = 'var(--danger)'; return; }
+
+  const item = {
+    id: editingId || nextId(),
+    name,
+    type: formType,
+    status: editingId ? tasks.find(t => t.id === editingId).status : 'upcoming',
+    recurrence: formRec,
+    dueDate: document.getElementById('f-date').value,
+    amount: document.getElementById('f-amount').value ? Number(document.getElementById('f-amount').value) : null,
+    notes: document.getElementById('f-notes').value.trim(),
+    urgent: document.getElementById('f-urgent').checked,
+  };
+
+  if (editingId) {
+    const i = tasks.findIndex(t => t.id === editingId);
+    tasks[i] = item;
+  } else {
+    tasks.push(item);
+  }
+
+  save();
+  closeModal();
+  renderAll();
+}
+
+// ── Render All ──
+function renderAll() {
+  const ft = filteredTasks();
+  renderStats();
+  renderOverdueBanner();
+
+  // Dashboard
+  renderColumns('', ft);
+  buildCalendar('mini-calendar-panel', true);
+
+  // All tasks
+  renderColumns('t-', ft.filter(t => t.type === 'task'));
+
+  // Payments
+  renderPayments();
+
+  // Calendar
+  buildCalendar('full-calendar-panel', false);
+
+  // Frequency views
+  renderColumns('d-', ft.filter(t => t.recurrence === 'daily'));
+  renderColumns('w-', ft.filter(t => t.recurrence === 'weekly'));
+  renderColumns('m-', ft.filter(t => t.recurrence === 'monthly'));
+}
+
+// ── Daily Bible Verse ──
+const VERSES = [
+  ["For I know the plans I have for you, declares the Lord, plans to prosper you and not to harm you, plans to give you hope and a future.", "Jeremiah 29:11"],
+  ["I can do all things through Christ who strengthens me.", "Philippians 4:13"],
+  ["The Lord is my shepherd; I shall not want.", "Psalm 23:1"],
+  ["Trust in the Lord with all your heart and lean not on your own understanding.", "Proverbs 3:5"],
+  ["Be strong and courageous. Do not be afraid; do not be discouraged, for the Lord your God will be with you wherever you go.", "Joshua 1:9"],
+  ["And we know that in all things God works for the good of those who love him.", "Romans 8:28"],
+  ["The Lord is my light and my salvation — whom shall I fear?", "Psalm 27:1"],
+  ["Come to me, all you who are weary and burdened, and I will give you rest.", "Matthew 11:28"],
+  ["Be still and know that I am God.", "Psalm 46:10"],
+  ["God is our refuge and strength, an ever-present help in trouble.", "Psalm 46:1"],
+  ["Even though I walk through the darkest valley, I will fear no evil, for you are with me.", "Psalm 23:4"],
+  ["Do not be anxious about anything, but in every situation, by prayer and petition, present your requests to God.", "Philippians 4:6"],
+  ["The Lord will fight for you; you need only to be still.", "Exodus 14:14"],
+  ["Cast all your anxiety on him because he cares for you.", "1 Peter 5:7"],
+  ["My grace is sufficient for you, for my power is made perfect in weakness.", "2 Corinthians 12:9"],
+  ["The joy of the Lord is your strength.", "Nehemiah 8:10"],
+  ["Your word is a lamp for my feet, a light on my path.", "Psalm 119:105"],
+  ["Those who hope in the Lord will renew their strength. They will soar on wings like eagles.", "Isaiah 40:31"],
+  ["Love is patient, love is kind. It does not envy, it does not boast.", "1 Corinthians 13:4"],
+  ["The Lord bless you and keep you; the Lord make his face shine on you.", "Numbers 6:24-25"],
+  ["Ask and it will be given to you; seek and you will find.", "Matthew 7:7"],
+  ["For it is by grace you have been saved, through faith.", "Ephesians 2:8"],
+  ["The steadfast love of the Lord never ceases; his mercies never come to an end.", "Lamentations 3:22"],
+  ["Delight yourself in the Lord, and he will give you the desires of your heart.", "Psalm 37:4"],
+  ["The Lord is close to the brokenhearted and saves those who are crushed in spirit.", "Psalm 34:18"],
+  ["Do not conform to the pattern of this world, but be transformed by the renewing of your mind.", "Romans 12:2"],
+  ["Greater is he that is in you than he that is in the world.", "1 John 4:4"],
+  ["You are the light of the world. A town built on a hill cannot be hidden.", "Matthew 5:14"],
+  ["I praise you because I am fearfully and wonderfully made.", "Psalm 139:14"],
+  ["No weapon formed against you shall prosper.", "Isaiah 54:17"],
+  ["Seek first his kingdom and his righteousness, and all these things will be given to you.", "Matthew 6:33"],
+  ["He heals the brokenhearted and binds up their wounds.", "Psalm 147:3"],
+  ["Now faith is confidence in what we hope for and assurance about what we do not see.", "Hebrews 11:1"],
+  ["And my God will meet all your needs according to the riches of his glory in Christ Jesus.", "Philippians 4:19"],
+  ["The Lord your God is in your midst, a mighty one who will save.", "Zephaniah 3:17"],
+  ["With God all things are possible.", "Matthew 19:26"],
+  ["If God is for us, who can be against us?", "Romans 8:31"],
+  ["I am the way and the truth and the life.", "John 14:6"],
+  ["Peace I leave with you; my peace I give you.", "John 14:27"],
+  ["Let everything that has breath praise the Lord.", "Psalm 150:6"],
+  ["He gives strength to the weary and increases the power of the weak.", "Isaiah 40:29"],
+  ["Blessed are the pure in heart, for they will see God.", "Matthew 5:8"],
+  ["Do not let your hearts be troubled. Trust in God; trust also in me.", "John 14:1"],
+  ["This is the day the Lord has made; let us rejoice and be glad in it.", "Psalm 118:24"],
+  ["For the Spirit God gave us does not make us timid, but gives us power, love and self-discipline.", "2 Timothy 1:7"],
+  ["Blessed is the one who trusts in the Lord.", "Jeremiah 17:7"],
+  ["The Lord is good and his love endures forever.", "Psalm 100:5"],
+  ["I have been crucified with Christ and I no longer live, but Christ lives in me.", "Galatians 2:20"],
+  ["Give thanks in all circumstances; for this is God's will for you.", "1 Thessalonians 5:18"],
+  ["Taste and see that the Lord is good; blessed is the one who takes refuge in him.", "Psalm 34:8"],
+  ["Fear not, for I have redeemed you; I have summoned you by name; you are mine.", "Isaiah 43:1"],
+  ["Everything is possible for one who believes.", "Mark 9:23"],
+  ["Not by might nor by power, but by my Spirit, says the Lord Almighty.", "Zechariah 4:6"],
+  ["Whoever dwells in the shelter of the Most High will rest in the shadow of the Almighty.", "Psalm 91:1"],
+  ["The Lord is my strength and my shield; my heart trusts in him, and he helps me.", "Psalm 28:7"],
+  ["For God did not send his Son into the world to condemn the world, but to save the world through him.", "John 3:17"],
+  ["Create in me a pure heart, O God, and renew a steadfast spirit within me.", "Psalm 51:10"],
+  ["The name of the Lord is a fortified tower; the righteous run to it and are safe.", "Proverbs 18:10"],
+  ["Commit to the Lord whatever you do, and he will establish your plans.", "Proverbs 16:3"],
+  ["I sought the Lord, and he answered me; he delivered me from all my fears.", "Psalm 34:4"],
+  ["The Lord makes firm the steps of the one who delights in him.", "Psalm 37:23"],
+  ["He who began a good work in you will carry it on to completion.", "Philippians 1:6"],
+];
+
+(function loadDailyVerse() {
+  const day = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
+  const [text, ref] = VERSES[day % VERSES.length];
+  document.getElementById('verse-text').textContent = '\u201C' + text + '\u201D';
+  document.getElementById('verse-ref').textContent = '— ' + ref;
+})();
+
+// ── Init ──
+load();
+selectType('task');
+renderAll();
+</script>
+</body>
+</html>
